@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Realtime Chat</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="shell">
+      <aside class="panel intro">
+        <div>
+          <div class="badge">
+            <span>FAST AF</span>
+            <img class="badge-logo" src="/logo.svg" alt="" aria-hidden="true" />
+          </div>
+          <h1>REAL-TIME CHAT WITH FRIENDS AND COLLEAGUES</h1>
+          <div id="room-controls" class="room-controls">
+            <label>Room:</label>
+            <input id="room-input" type="text" placeholder="Enter room name...">
+            <button id="join-room-btn">Join</button>
+            <span id="current-room"></span>
+          </div>
+          <p class="lede">The interface is tuned to feel good with just enough motion to make it smooth.</p>
+
+          <div class="feature-grid">
+            <div class="feature">
+              <strong>FRESH FRESH</strong>
+              <span>A place where even evil spirits can't find a reason to not stay.</span>
+            </div>
+            <div class="feature">
+              <strong>READABLE MESSAGE</strong>
+              <span>Messages sit in clean, rounded bubbles with a separate style for system updates like joins and exits.</span>
+            </div>
+            <div class="feature">
+              <strong>Mobile-friendly</strong>
+              <span>The composition collapses gracefully on smaller screens so the chat stays comfortable everywhere.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pulse"><span></span>Ready for conversation</div>
+      </aside>
+
+      <section class="panel chat" aria-label="Realtime chat room">
+        <header class="chat-header">
+          <div class="status"><i></i>Connected</div>
+          <div class="chat-title">
+            <h2>Chat Room</h2>
+            <p class="chat-subtitle">Say hello or just watch the room move.</p>
+          </div>
+          <button id="leave-room-btn" class="leave-room-btn hidden" type="button">Leave room</button>
+        </header>
+
+        <ul id="messages" aria-live="polite" aria-label="Messages"></ul>
+
+        <div class="composer">
+          <div id="typing-indicator"></div>
+          <form id="form" action="">
+            <input id="input" autocomplete="off" placeholder="Type a message..." aria-label="Message input" />
+            <button type="submit">Send</button>
+          </form>
+          <p class="composer-note">Press Enter to send. Your nickname is set when you enter the room.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="nickname-modal" id="nicknameModal" role="dialog" aria-modal="true" aria-labelledby="nicknameTitle">
+    <div class="nickname-card">
+      <h3 id="nicknameTitle">Choose your nickname</h3>
+      <p>Pick a name before you join the room</p>
+      <form class="nickname-form" id="nicknameForm">
+        <input id="nicknameInput" autocomplete="off" placeholder="Your nickname" maxlength="24" aria-label="Nickname" />
+        <button type="submit">Join chat</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/scripts.js"></script>
+</body>
+</html>
