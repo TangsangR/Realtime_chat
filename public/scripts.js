@@ -36,6 +36,8 @@ const el = {
   themeWrap: document.getElementById('theme-wrap'),
   themeBtn: document.getElementById('theme-btn'),
   themeOptions: document.getElementById('theme-options'),
+  installBtn: document.getElementById('install-app-btn'),
+  installNote: document.getElementById('install-app-note'),
   nicknameModal: document.getElementById('nicknameModal'),
   nicknameForm: document.getElementById('nicknameForm'),
   nicknameInput: document.getElementById('nicknameInput'),
@@ -607,13 +609,64 @@ el.messages.addEventListener('scroll', () => {
 
 // ---- PWA install ----
 
+let deferredInstallPrompt = null;
+
+function isStandaloneApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+}
+
+function showIosInstallNote() {
+  if (!el.installNote || isStandaloneApp() || !isIosDevice()) return;
+  el.installNote.textContent = 'On iPhone/iPad: open this site in Safari, tap Share, then “Add to Home Screen”.';
+  el.installNote.classList.remove('hidden');
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {
       // App still works normally without offline/install support.
     });
+    showIosInstallNote();
   });
+} else {
+  showIosInstallNote();
 }
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (isStandaloneApp()) return;
+  el.installBtn?.classList.remove('hidden');
+  el.installNote?.classList.add('hidden');
+});
+
+el.installBtn?.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) {
+    showIosInstallNote();
+    return;
+  }
+  el.installBtn.disabled = true;
+  try {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+  } catch {
+    // Ignore prompt errors; the site remains usable as a normal web page.
+  } finally {
+    deferredInstallPrompt = null;
+    el.installBtn.classList.add('hidden');
+    el.installBtn.disabled = false;
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  el.installBtn?.classList.add('hidden');
+  el.installNote?.classList.add('hidden');
+});
 
 // ---- Socket events ----
 

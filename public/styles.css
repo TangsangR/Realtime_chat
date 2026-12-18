@@ -334,6 +334,36 @@ h1 {
   width: 100%;
 }
 
+.install-app-btn {
+  width: fit-content;
+  margin-top: 0.25rem;
+  padding: 0.65rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(29, 184, 166, 0.25);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.install-app-btn:hover {
+  background: rgba(29, 184, 166, 0.2);
+  box-shadow: none;
+}
+
+.install-note {
+  margin: -0.2rem 0 0;
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.install-note a {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
 .room-controls span#current-room {
   min-height: 1.2rem;
   color: var(--muted);
