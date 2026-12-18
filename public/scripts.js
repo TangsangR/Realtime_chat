@@ -605,6 +605,16 @@ el.messages.addEventListener('scroll', () => {
   el.jumpBtn.classList.toggle('hidden', distance < SCROLL_THRESHOLD);
 }, { passive: true });
 
+// ---- PWA install ----
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // App still works normally without offline/install support.
+    });
+  });
+}
+
 // ---- Socket events ----
 
 socket.on('connect', () => {

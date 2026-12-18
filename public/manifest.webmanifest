@@ -1,0 +1,24 @@
+﻿{
+  "name": "Realtime Chat",
+  "short_name": "RT Chat",
+  "description": "Realtime chat rooms with friends and colleagues.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eef6f8",
+  "theme_color": "#16323c",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
