@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#16323c" />
   <title>Realtime Chat</title>
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('realtime-chat:theme') || 'aurora'; }
+    catch (e) { document.documentElement.dataset.theme = 'aurora'; }
+  </script>
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/games.css" />
 </head>
 <body>
   <main class="app">
@@ -20,12 +26,20 @@
             <img class="badge-logo" src="/logo.svg" alt="" aria-hidden="true" />
           </div>
           <h1>REAL-TIME CHAT WITH FRIENDS AND COLLEAGUES</h1>
+
           <div id="room-controls" class="room-controls">
-            <label>Room:</label>
-            <input id="room-input" type="text" placeholder="Enter room name...">
-            <button id="join-room-btn">Join</button>
-            <span id="current-room"></span>
+            <label for="room-input">Room</label>
+            <input id="room-input" type="text" list="recent-rooms-list" placeholder="Enter room name..." maxlength="40" autocomplete="off" />
+            <datalist id="recent-rooms-list"></datalist>
+            <button id="join-room-btn" type="button">Join room</button>
+            <span id="current-room" class="hidden"></span>
+
+            <div id="recent-block" class="recent-block">
+              <span class="recent-label">Recent rooms</span>
+              <div id="room-suggestions" class="room-suggestions"></div>
+            </div>
           </div>
+
           <p class="lede">The interface is tuned to feel good with just enough motion to make it smooth.</p>
 
           <div class="feature-grid">
@@ -35,7 +49,11 @@
             </div>
             <div class="feature">
               <strong>READABLE MESSAGE</strong>
-              <span>Messages sit in clean, rounded bubbles with a separate style for system updates like joins and exits.</span>
+              <span>Your messages sit on the right, everyone else on the left, with system updates kept separate.</span>
+            </div>
+            <div class="feature">
+              <strong>ARCADE ROOM</strong>
+              <span>Multiplayer Snake, quick Tic-Tac-Toe and a spectator boat race — all inside your room.</span>
             </div>
             <div class="feature">
               <strong>Mobile-friendly</strong>
@@ -49,23 +67,45 @@
 
       <section class="panel chat" aria-label="Realtime chat room">
         <header class="chat-header">
-          <div class="status"><i></i>Connected</div>
+          <div class="status"><i></i><span id="status-text">Connected</span></div>
           <div class="chat-title">
-            <h2>Chat Room</h2>
-            <p class="chat-subtitle">Say hello or just watch the room move.</p>
+            <h2 id="chat-room-title">Chat Room</h2>
+            <p class="chat-subtitle" id="chat-room-subtitle">Say hello or just watch the room move.</p>
           </div>
-          <button id="leave-room-btn" class="leave-room-btn hidden" type="button">Leave room</button>
+          <div class="header-actions">
+            <button id="timer-pill" class="timer-pill hidden" type="button" title="Time in this room">
+              <span aria-hidden="true">⏱</span> <span id="room-timer">00:00</span><span id="session-timer" class="session-time"></span>
+            </button>
+            <button id="games-btn" class="icon-btn hidden" type="button" title="Games" aria-label="Open games">🎮<span id="arcade-badge" class="arcade-badge hidden">0</span></button>
+            <div class="theme-wrap hidden" id="theme-wrap">
+              <button id="theme-btn" class="icon-btn" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false">🎨</button>
+              <div id="theme-options" class="theme-options hidden" role="menu">
+                <button type="button" data-theme="aurora" role="menuitemradio"><span class="swatch swatch-aurora"></span>Aurora</button>
+                <button type="button" data-theme="midnight" role="menuitemradio"><span class="swatch swatch-midnight"></span>Midnight</button>
+                <button type="button" data-theme="dusk" role="menuitemradio"><span class="swatch swatch-dusk"></span>Dusk</button>
+              </div>
+            </div>
+            <button id="change-name-btn" class="ghost-btn hidden" type="button" title="Change your nickname">
+              <span class="btn-label">Name</span><span class="btn-icon" aria-hidden="true">✎</span>
+            </button>
+            <button id="leave-room-btn" class="leave-room-btn hidden" type="button" title="Leave room">
+              <span class="btn-label">Leave</span><span class="btn-icon" aria-hidden="true">↩</span>
+            </button>
+          </div>
         </header>
 
-        <ul id="messages" aria-live="polite" aria-label="Messages"></ul>
+        <div class="messages-wrap">
+          <ul id="messages" aria-live="polite" aria-label="Messages"></ul>
+          <button id="jump-btn" class="jump-btn hidden" type="button" aria-label="Scroll to latest message">↓ Latest</button>
+        </div>
 
         <div class="composer">
-          <div id="typing-indicator"></div>
+          <div id="typing-indicator" aria-live="polite"></div>
           <form id="form" action="">
-            <input id="input" autocomplete="off" placeholder="Type a message..." aria-label="Message input" />
+            <input id="input" type="text" autocomplete="off" enterkeyhint="send" placeholder="Type a message..." aria-label="Message input" />
             <button type="submit">Send</button>
           </form>
-          <p class="composer-note">Press Enter to send. Your nickname is set when you enter the room.</p>
+          <p class="composer-note">Press Enter to send. Your nickname is saved on this device.</p>
         </div>
       </section>
     </section>
@@ -74,15 +114,125 @@
   <div class="nickname-modal" id="nicknameModal" role="dialog" aria-modal="true" aria-labelledby="nicknameTitle">
     <div class="nickname-card">
       <h3 id="nicknameTitle">Choose your nickname</h3>
-      <p>Pick a name before you join the room</p>
+      <p id="nicknameHelp">Pick a name — it's saved on this device so you can pick up where you left off.</p>
       <form class="nickname-form" id="nicknameForm">
-        <input id="nicknameInput" autocomplete="off" placeholder="Your nickname" maxlength="24" aria-label="Nickname" />
-        <button type="submit">Join chat</button>
+        <input id="nicknameInput" type="text" autocomplete="nickname" maxlength="24" placeholder="Your nickname" aria-label="Nickname" />
+        <div class="modal-actions">
+          <button type="submit" id="save-name-btn">Save &amp; continue</button>
+          <button type="button" id="cancel-name-btn" class="ghost-btn hidden">Cancel</button>
+        </div>
       </form>
+      <button type="button" id="clear-name-btn" class="text-btn">Forget my saved name</button>
+    </div>
+  </div>
+
+  <div class="game-modal hidden" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <div class="game-card">
+      <div class="game-card-head">
+        <div>
+          <h3 id="gameTitle">Arcade</h3>
+          <p id="gameHint">Games, people and points in this room.</p>
+        </div>
+        <div class="game-head-actions">
+          <button id="game-back" class="ghost-btn hidden" type="button" aria-label="Back to the game list">← Games</button>
+          <button id="game-close" class="icon-btn" type="button" aria-label="Close games">×</button>
+        </div>
+      </div>
+
+      <p class="game-notice hidden" id="game-notice"></p>
+
+      <div id="arcade-home" class="arcade-home">
+        <p class="arcade-online-line"><span class="live-dot"></span><strong id="arcade-online-count">0</strong> people in the arcade right now</p>
+
+        <div class="arcade-game-list" id="arcade-game-list">
+          <button type="button" class="arcade-game-card" data-game="snake">
+            <span class="arcade-emoji">🐍</span>
+            <span class="arcade-game-name">Snake<small>Eat letters, outlast the other snakes</small></span>
+            <span class="arcade-online"><i></i><b data-count="snake">0</b></span>
+          </button>
+          <button type="button" class="arcade-game-card" data-game="tictactoe">
+            <span class="arcade-emoji">❌</span>
+            <span class="arcade-game-name">Tic-Tac-Toe<small>Two seats, random player starts</small></span>
+            <span class="arcade-online"><i></i><b data-count="tictactoe">0</b></span>
+          </button>
+          <button type="button" class="arcade-game-card" data-game="boat">
+            <span class="arcade-emoji">⛵</span>
+            <span class="arcade-game-name">Boat Race<small>Just watch — luck decides the winner</small></span>
+            <span class="arcade-online"><i></i><b data-count="boat">0</b></span>
+          </button>
+        </div>
+
+        <section class="leaderboard-block">
+          <div class="leaderboard-head">
+            <h4>Leaderboard</h4>
+            <span>Room points</span>
+          </div>
+          <ol id="leaderboard-list" class="leaderboard-list">
+            <li class="leaderboard-empty">No points yet — play a round.</li>
+          </ol>
+        </section>
+      </div>
+
+      <div id="arcade-game" class="arcade-game hidden">
+        <aside class="game-players">
+          <h4 id="game-players-title">Snake · 0 online</h4>
+          <ul id="game-players-list"></ul>
+          <p class="game-players-note">People playing or watching this game right now.</p>
+        </aside>
+
+        <div class="game-main">
+          <section class="game-view active" id="view-snake">
+            <div class="game-toolbar">
+              <span id="snake-meta">Waiting for players…</span>
+              <button id="snake-leave" class="ghost-btn" type="button">Leave</button>
+              <button id="snake-start" type="button">Start round</button>
+            </div>
+            <div class="snake-stage">
+              <canvas id="snake-canvas" width="420" height="420" aria-label="Snake game board"></canvas>
+              <div id="snake-overlay" class="game-overlay"></div>
+            </div>
+            <div class="snake-controls" aria-label="Snake controls">
+              <button type="button" data-dir="up" aria-label="Move up">↑</button>
+              <div>
+                <button type="button" data-dir="left" aria-label="Move left">←</button>
+                <button type="button" data-dir="down" aria-label="Move down">↓</button>
+                <button type="button" data-dir="right" aria-label="Move right">→</button>
+              </div>
+            </div>
+            <p class="game-help">Eat letters to grow. <strong>Capital letters</strong> give a shield. Don't touch another snake — or your own tail.</p>
+          </section>
+
+          <section class="game-view" id="view-tictactoe" hidden>
+            <div class="game-toolbar">
+              <span id="ttt-meta">Take a seat to play.</span>
+              <button id="ttt-join" class="ghost-btn" type="button">Take a seat</button>
+              <button id="ttt-start" type="button">Start · random first</button>
+            </div>
+            <div class="ttt-board" id="ttt-board">
+              <button type="button" data-cell="0"></button><button type="button" data-cell="1"></button><button type="button" data-cell="2"></button>
+              <button type="button" data-cell="3"></button><button type="button" data-cell="4"></button><button type="button" data-cell="5"></button>
+              <button type="button" data-cell="6"></button><button type="button" data-cell="7"></button><button type="button" data-cell="8"></button>
+            </div>
+            <p class="game-status" id="ttt-status">Waiting for two players.</p>
+          </section>
+
+          <section class="game-view" id="view-boat" hidden>
+            <div class="game-toolbar">
+              <span id="boat-meta">Boats are ready at the dock.</span>
+              <button id="boat-start" type="button">Start race</button>
+            </div>
+            <div class="race-track" id="race-track">
+              <div class="finish-line" aria-hidden="true">🏁</div>
+            </div>
+            <p class="game-status" id="boat-status">Nobody plays this one — pure luck, pure chaos.</p>
+          </section>
+        </div>
+      </div>
     </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/games.js"></script>
   <script src="/scripts.js"></script>
 </body>
 </html>
