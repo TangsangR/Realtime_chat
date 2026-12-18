@@ -64,6 +64,22 @@ let timerInterval = null;
 const typingUsers = new Set();
 let gamesUI = null;
 
+function syncAppHeight() {
+  const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty('--app-height', `${Math.round(height)}px`);
+}
+
+function handleViewportChange() {
+  if (!isJoined) return;
+  syncAppHeight();
+  // Keep the latest messages visible when the mobile keyboard opens/closes.
+  if (isNearBottom()) scrollToBottom(false);
+}
+
+function isNearBottom() {
+  return el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight < SCROLL_THRESHOLD;
+}
+
 function getRoomFromURL() {
   return new URLSearchParams(window.location.search).get('room') || '';
 }
@@ -133,6 +149,7 @@ function setJoinedState(joined) {
   isJoined = joined;
   document.documentElement.classList.toggle('chat-open', joined);
   document.body.classList.toggle('joined', joined);
+  syncAppHeight();
 
   el.joinBtn.classList.toggle('hidden', joined);
   el.roomInput.classList.toggle('hidden', joined);
@@ -392,8 +409,7 @@ function scrollToBottom(smooth = false) {
 }
 
 function appendMessages(items, forceScroll = false) {
-  const nearBottom =
-    el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight < SCROLL_THRESHOLD;
+  const nearBottom = isNearBottom();
   const fragment = document.createDocumentFragment();
 
   items.forEach((item) => fragment.appendChild(createMessageElement(item)));
@@ -450,6 +466,29 @@ el.leaveBtn.addEventListener('click', leaveRoom);
 el.changeNameBtn.addEventListener('click', () => openNameModal(true));
 el.cancelNameBtn.addEventListener('click', closeNameModal);
 el.jumpBtn.addEventListener('click', () => scrollToBottom(true));
+
+window.addEventListener('resize', handleViewportChange);
+window.addEventListener('orientationchange', handleViewportChange);
+window.visualViewport?.addEventListener('resize', handleViewportChange);
+window.visualViewport?.addEventListener('scroll', handleViewportChange);
+syncAppHeight();
+
+el.input.addEventListener('focus', () => {
+  if (!isJoined) return;
+  requestAnimationFrame(() => {
+    syncAppHeight();
+    scrollToBottom(false);
+  });
+  // Some mobile browsers resize the visual viewport slightly after focus.
+  setTimeout(() => {
+    syncAppHeight();
+    if (isNearBottom()) scrollToBottom(false);
+  }, 120);
+  setTimeout(() => {
+    syncAppHeight();
+    if (isNearBottom()) scrollToBottom(false);
+  }, 300);
+});
 
 setTheme(document.documentElement.dataset.theme || THEMES[0]);
 
